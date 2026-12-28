@@ -20,8 +20,19 @@ const PORT = process.env.PORT || 3001;
 app.use(helmet());
 app.use(morgan('dev'));
 
+const configuredFrontendOrigin = (process.env.FRONTEND_URL || '').replace(/\/+$/, '');
+const allowedOrigins = new Set([
+  configuredFrontendOrigin,
+  'http://localhost:4200',
+  'http://localhost:4201',
+  'http://127.0.0.1:4200',
+  'http://127.0.0.1:4201'
+].filter(Boolean));
+
 app.use(cors({
-  origin: process.env.FRONTEND_URL || '*',
+  origin: (origin, callback) => {
+    callback(null, !origin || allowedOrigins.has(origin));
+  },
   credentials: true
 }));
 

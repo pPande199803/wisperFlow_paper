@@ -459,8 +459,12 @@ export class VoiceRecorderComponent implements AfterViewInit {
 
     if (error instanceof HttpErrorResponse) {
       const responseMessage = typeof error.error === 'string'
-        ? error.error
-        : error.error?.error || error.error?.message;
+        ? error.error.slice(0, 200)
+        : typeof error.error?.error === 'string'
+          ? error.error.error
+          : typeof error.error?.message === 'string'
+            ? error.error.message
+            : '';
       const requestUrl = error.url ? ` at ${error.url}` : '';
       const message = error.status === 0
         ? `${context}: Could not reach the backend. Check that the server is running.`

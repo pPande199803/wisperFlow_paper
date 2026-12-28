@@ -5,9 +5,23 @@ import { TranscriptionResult, ImprovementResult } from '../models/voice-state.mo
 
 @Injectable({ providedIn: 'root' })
 export class GrokService {
-  private readonly apiUrl = '/api/voice';
+  private readonly apiUrl = this.resolveApiUrl();
 
   constructor(private http: HttpClient) {}
+
+  private resolveApiUrl(): string {
+    if (typeof window === 'undefined') return '/api/voice';
+
+    const hostname = window.location.hostname.toLowerCase();
+    const isLoopback = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(hostname);
+    const isPrivateNetwork =
+      /^(10|192\.168)\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+      /^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(hostname);
+
+    return isLoopback || isPrivateNetwork
+      ? '/api/voice'
+      : 'https://wisper-flow-paper.vercel.app/api/voice';
+  }
 
   private getAudioFilename(audioBlob: Blob): string {
     const type = audioBlob.type.toLowerCase();
