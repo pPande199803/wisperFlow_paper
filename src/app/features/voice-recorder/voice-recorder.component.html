@@ -1,0 +1,72 @@
+<section
+  class="voice-dock"
+  [class.is-recording]="voiceState().status === 'recording'"
+  [class.is-paused]="voiceState().status === 'paused'"
+  [class.has-error]="voiceState().status === 'error'"
+  aria-live="polite"
+>
+  <div class="dock-status" *ngIf="voiceState().status === 'recording' || voiceState().status === 'paused'">
+    <span class="recording-indicator" [class.paused]="voiceState().status === 'paused'"></span>
+    <div class="status-copy">
+      <strong>{{ voiceState().status === 'paused' ? 'Paused' : 'Listening' }}</strong>
+      <span>{{ selectedLanguageName() }} · Your words appear on the page</span>
+    </div>
+    <span class="recording-time">{{ formatTime(voiceState().duration) }}</span>
+    <div class="mini-waveform" aria-hidden="true">
+      <span *ngFor="let bar of waveformBars()" [style.height.px]="bar.height"></span>
+    </div>
+  </div>
+
+  <div class="dock-status processing-status" *ngIf="voiceState().status === 'processing'">
+    <span class="processing-spinner"></span>
+    <div class="status-copy">
+      <strong>Finishing your transcript</strong>
+      <span>Saving your words to the page</span>
+    </div>
+  </div>
+
+  <div class="dock-actions">
+    <button
+      *ngIf="voiceState().status !== 'recording' && voiceState().status !== 'paused' && voiceState().status !== 'processing'"
+      class="record-button"
+      [disabled]="!isSupported()"
+      (click)="startRecording()"
+    >
+      <span class="record-button-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="2" width="6" height="12" rx="3"/>
+          <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/>
+        </svg>
+      </span>
+      <span>Start dictation</span>
+    </button>
+
+    <ng-container *ngIf="voiceState().status === 'recording' || voiceState().status === 'paused'">
+      <button class="cancel-button" (click)="cancelRecording()">Cancel</button>
+      <button
+        *ngIf="voiceState().status === 'recording'"
+        class="pause-button"
+        (click)="pauseRecording()"
+      >Pause</button>
+      <button
+        *ngIf="voiceState().status === 'paused'"
+        class="pause-button"
+        (click)="resumeRecording()"
+      >Resume</button>
+      <button class="finish-button" (click)="stopAndProcess()">Finish</button>
+    </ng-container>
+
+    <button
+      *ngIf="voiceState().status === 'error'"
+      class="dismiss-button"
+      (click)="voiceService.clearError()"
+    >Try again</button>
+  </div>
+
+  <div class="voice-error" *ngIf="voiceState().error" role="alert">
+    {{ voiceState().error }}
+  </div>
+  <div class="voice-unsupported" *ngIf="!isSupported()">
+    Microphone recording is not supported in this browser.
+  </div>
+</section>

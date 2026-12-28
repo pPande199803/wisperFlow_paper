@@ -1,0 +1,36 @@
+<div class="paper-container">
+  <div class="paper-staples" aria-hidden="true">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <!-- Date and Title -->
+  <div class="paper-header">
+    <div class="paper-date">{{ currentDate | date:'mediumDate' }}</div>
+    <div class="paper-title" contenteditable="true" (input)="onTitleChange($event)">{{ title() }}</div>
+    <div *ngIf="isTyping()" class="typing-indicator" aria-live="polite">
+      <span class="typing-spinner" aria-hidden="true"></span>
+      <span>Writing</span>
+    </div>
+  </div>
+
+  <!-- Editable Paper Content -->
+  <div class="paper-content">
+    <div
+      #editorContent
+      class="editor-area"
+      contenteditable="true"
+      spellcheck="false"
+      (input)="onContentChange($event)"
+      (paste)="onPaste($event)"
+      [innerHTML]="content()"
+    ></div>
+  </div>
+
+</div>
+
+<!-- Page overflow indicator -->
+<div *ngIf="content().length > 2000" class="page-overflow">
+  <span>↓ More pages</span>
+</div>

@@ -1,0 +1,142 @@
+<div class="desktop-app">
+  <!-- Background Atmosphere -->
+  <div class="bg-ambient"></div>
+
+  <button
+    *ngIf="!showSidebar()"
+    class="mobile-settings-toggle"
+    type="button"
+    aria-label="Open settings"
+    aria-controls="settings-drawer"
+    [attr.aria-expanded]="showSidebar()"
+    (click)="toggleSettings()"
+  >⚙</button>
+
+  <div
+    *ngIf="showSidebar()"
+    class="mobile-settings-backdrop"
+    aria-hidden="true"
+    (click)="closeSettings()"
+  ></div>
+
+  <!-- Right Sidebar -->
+  <app-settings
+    *ngIf="showSidebar()"
+    class="sidebar-position"
+    (closeSettings)="closeSettings()"
+  ></app-settings>
+
+  <!-- Main Content Area -->
+  <div class="main-content">
+    <!-- Text Editor (Paper) -->
+    <app-text-editor class="editor-wrapper"></app-text-editor>
+
+    <!-- Bottom Toolbar -->
+    <div class="bottom-toolbar">
+      <div class="toolbar-section toolbar-left">
+        <div class="doc-status" *ngIf="activeDoc()">
+          <span class="status-dot"></span>
+          <span class="status-text">{{ activeDoc()?.title }}</span>
+        </div>
+        <div class="doc-stats">
+          <span class="stat">{{ getWordCount() }} words</span>
+          <span class="separator">·</span>
+          <span class="stat">{{ getCharacterCount() }} characters</span>
+        </div>
+      </div>
+
+      <div class="toolbar-section toolbar-center">
+        <button class="toolbar-btn" (click)="createNewDocument()" title="New document" aria-label="New document">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <path d="M12 12v6m-3-3h6"/>
+          </svg>
+          <span>New</span>
+        </button>
+
+        <button class="toolbar-btn" (click)="copyText()" title="Copy text">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          <span>Copy</span>
+        </button>
+
+        <button
+          class="toolbar-btn"
+          (click)="clearCurrentPage()"
+          [disabled]="!activeDoc()?.content"
+          title="Clear page"
+          aria-label="Clear page"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18"/>
+            <path d="M8 6V4h8v2"/>
+            <path d="m19 6-1 14H6L5 6"/>
+            <path d="M10 11v5m4-5v5"/>
+          </svg>
+          <span>Clear</span>
+        </button>
+
+        <button class="toolbar-btn" (click)="exportAsTXT()" title="Export as TXT">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>TXT</span>
+        </button>
+
+        <button class="toolbar-btn" (click)="exportAsPDF()" title="Export as PDF">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="6 9 12 9 12 15"/>
+            <polyline points="12 9 18 9"/>
+          </svg>
+          <span>PDF</span>
+        </button>
+
+        <button class="toolbar-btn primary" (click)="saveNewDocument(activeDoc()?.title || '')" title="Save document">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+          <span>Save</span>
+        </button>
+      </div>
+
+      <div class="toolbar-section toolbar-right">
+        <div class="voice-status-indicator">
+          <div class="voice-dot" [class.recording]="voiceState().status === 'recording'"></div>
+          <span class="voice-text">
+            {{ voiceState().status === 'recording' ? 'Recording' : voiceState().status === 'paused' ? 'Paused' : 'Ready' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- New Document Dialog -->
+    <div *ngIf="isNewDocument()" class="new-doc-dialog">
+      <div class="new-doc-content">
+        <h2>New Document</h2>
+        <input
+          type="text"
+          [value]="newDocTitle()"
+          (input)="newDocTitle.set($any($event.target).value)"
+          placeholder="Document title"
+          class="new-doc-input"
+          (keydown.enter)="saveNewDocument(newDocTitle())"
+        />
+        <div class="new-doc-actions">
+          <button class="btn-cancel" (click)="cancelNewDocument()">Cancel</button>
+          <button class="btn-create" (click)="saveNewDocument(newDocTitle())">Create</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Voice Recorder (Dynamic Island) -->
+  <app-voice-recorder class="voice-recorder-position"></app-voice-recorder>
+</div>

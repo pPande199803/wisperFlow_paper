@@ -1,0 +1,117 @@
+<div id="settings-drawer" class="settings-sidebar">
+  <div class="sidebar-header">
+    <div class="brand">
+      <div class="brand-icon">✨</div>
+      <div class="brand-name">
+        <div class="brand-title">Grok AI</div>
+        <div class="brand-subtitle">xAI Writing Assistant</div>
+      </div>
+    </div>
+    <button
+      class="sidebar-close"
+      type="button"
+      aria-label="Close settings"
+      (click)="closeSettings.emit()"
+    >×</button>
+  </div>
+
+  <div class="sidebar-content">
+    <!-- Language Selection -->
+    <div class="settings-section">
+      <div class="section-title">Language</div>
+      <div class="option-grid language-grid">
+        <button
+          *ngFor="let lang of languages"
+          class="language-option"
+          [class.selected]="isLanguageSelected(lang.code)"
+          (click)="selectLanguage(lang.code)"
+        >
+          <span class="lang-flag">{{ getLanguageFlag(lang.code) }}</span>
+          <span class="lang-name">{{ lang.name }}</span>
+        </button>
+      </div>
+      <label class="romanized-language-option">
+        <input
+          type="checkbox"
+          [checked]="romanizeIndianLanguages()"
+          (change)="toggleRomanizedScript($event)"
+        >
+        <span>
+          <strong>Hindi / Marathi in English letters</strong>
+          <small>Keep the spoken language; use the Latin alphabet.</small>
+        </span>
+      </label>
+    </div>
+
+    <!-- Writing Tone -->
+    <div class="settings-section">
+      <div class="section-title">Writing Tone</div>
+      <div class="option-grid tone-grid">
+        <button
+          *ngFor="let t of tones"
+          class="tone-option"
+          [class.selected]="isToneSelected(t.value)"
+          (click)="selectTone(t.value)"
+        >
+          <span class="tone-icon">{{ t.icon }}</span>
+          <span class="tone-name">{{ t.label }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- AI Enhancement Toggle -->
+    <div class="settings-section">
+      <div class="section-title">AI Enhancement</div>
+      <div class="toggle-row">
+        <span class="toggle-label">Enhance with Grok AI</span>
+        <label class="toggle-switch">
+          <input type="checkbox" [checked]="aiEnhanced()" (change)="toggleAIEnhanced()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Custom Instructions -->
+    <div class="settings-section">
+      <div class="section-title">Custom Instructions</div>
+      <textarea
+        class="instructions-input"
+        [ngModel]="customInstructions()"
+        (ngModelChange)="customInstructions.set($event)"
+        placeholder="e.g., Write in a persuasive style, keep it concise..."
+        rows="3"
+      ></textarea>
+      <div class="instructions-hint">These instructions guide Grok when enhancing your text.</div>
+    </div>
+
+    <!-- Recent Documents -->
+    <div class="settings-section">
+      <div class="section-title">Recent Documents</div>
+      <div class="recent-list">
+        <div *ngFor="let doc of recentDocuments() | slice:0:5" class="recent-item" (click)="openDocument(doc)">
+          <div class="recent-info">
+            <div class="recent-title">{{ getDocumentTitle(doc) }}</div>
+            <div class="recent-meta">
+              <span class="recent-preview">{{ getDocumentPreview(doc) }}</span>
+              <span class="recent-date">{{ getDocumentDate(doc) }}</span>
+            </div>
+          </div>
+          <div class="recent-dot"></div>
+        </div>
+        <div *ngIf="recentDocuments().length === 0" class="empty-recent">
+          No recent documents
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="footer-brand">
+      <div class="footer-icon">🎙️</div>
+      <div class="footer-text">
+        <div>Voice Writing Studio</div>
+        <div class="footer-version">v1.0.0</div>
+      </div>
+    </div>
+  </div>
+</div>

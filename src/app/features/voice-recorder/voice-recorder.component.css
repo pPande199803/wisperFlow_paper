@@ -1,0 +1,226 @@
+:host {
+  position: fixed;
+  left: calc(50% - 160px);
+  bottom: 98px;
+  z-index: 300;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.voice-dock {
+  width: min(440px, calc(100vw - 32px));
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 22px;
+  background: rgba(22, 20, 31, 0.9);
+  box-shadow: 0 16px 48px rgba(12, 9, 24, 0.3);
+  backdrop-filter: blur(22px);
+  color: #f8f7fb;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.voice-dock.is-recording {
+  border-color: rgba(244, 114, 182, 0.48);
+  box-shadow: 0 16px 48px rgba(12, 9, 24, 0.32), 0 0 24px rgba(244, 114, 182, 0.12);
+}
+
+.voice-dock.is-paused {
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.dock-status {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 40px;
+  padding: 2px 7px 12px;
+}
+
+.status-copy {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.status-copy strong {
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.status-copy span {
+  color: #aaa5b8;
+  font-size: 0.72rem;
+}
+
+.recording-indicator {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 50%;
+  background: #fb7185;
+  box-shadow: 0 0 0 5px rgba(251, 113, 133, 0.12);
+  animation: recording-pulse 1.4s ease-in-out infinite;
+}
+
+.recording-indicator.paused {
+  background: #fbbf24;
+  box-shadow: 0 0 0 5px rgba(251, 191, 36, 0.12);
+  animation: none;
+}
+
+.recording-time {
+  color: #d8d4e2;
+  font: 600 0.78rem/1 'SFMono-Regular', Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-waveform {
+  display: flex;
+  height: 24px;
+  align-items: center;
+  gap: 3px;
+}
+
+.mini-waveform span {
+  width: 3px;
+  min-height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f0abfc, #a78bfa);
+  transition: height 100ms ease;
+}
+
+.processing-spinner {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  border: 2px solid rgba(196, 181, 253, 0.25);
+  border-top-color: #c4b5fd;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+.dock-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.dock-actions button {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  color: #f8f7fb;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 150ms ease, background 150ms ease, border-color 150ms ease;
+}
+
+.dock-actions button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.dock-actions button:focus-visible {
+  outline: 2px solid #c4b5fd;
+  outline-offset: 2px;
+}
+
+.record-button,
+.finish-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: linear-gradient(110deg, #8b5cf6, #c026d3);
+  box-shadow: 0 5px 16px rgba(139, 92, 246, 0.24);
+}
+
+.record-button:hover:not(:disabled),
+.finish-button:hover {
+  background: linear-gradient(110deg, #7c3aed, #a21caf);
+}
+
+.record-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.record-button-icon {
+  display: grid;
+  width: 23px;
+  height: 23px;
+  place-items: center;
+}
+
+.record-button-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.cancel-button {
+  background: rgba(244, 63, 94, 0.12);
+  border-color: rgba(251, 113, 133, 0.3) !important;
+  color: #fda4af !important;
+}
+
+.cancel-button:hover {
+  background: rgba(244, 63, 94, 0.22);
+}
+
+.pause-button,
+.dismiss-button {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.pause-button:hover,
+.dismiss-button:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.voice-error,
+.voice-unsupported {
+  padding: 10px 8px 2px;
+  color: #fda4af;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.voice-unsupported {
+  color: #d4d0df;
+}
+
+@keyframes recording-pulse {
+  50% { box-shadow: 0 0 0 8px rgba(251, 113, 133, 0.04); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 720px) {
+  :host {
+    left: 50%;
+    bottom: 90px;
+    transform: translateX(-50%);
+  }
+
+  .voice-dock {
+    width: min(420px, calc(100vw - 24px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
