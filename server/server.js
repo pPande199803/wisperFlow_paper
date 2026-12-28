@@ -9,17 +9,17 @@ const axios = require('axios');
 const FormData = require('form-data');
 const OpenAI = require('openai');
 const { toFile } = require('openai');
-const path = require('path');
-const fs = require('fs');
+// const path = require('path');
+// const fs = require('fs');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
 
 // Ensure upload directory exists
-const UPLOAD_DIR = path.join(__dirname, 'uploads');
-if (!fs.existsSync(UPLOAD_DIR)) {
-  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-}
+// const UPLOAD_DIR = path.join(__dirname, 'uploads');
+// if (!fs.existsSync(UPLOAD_DIR)) {
+//   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+// }
 
 // Middleware
 app.use(helmet());
