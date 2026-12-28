@@ -439,6 +439,17 @@ export class VoiceRecorderComponent implements AfterViewInit {
       this.voiceService.setTranscript(outputTranscript);
       this.publishLiveTranscript(outputTranscript, true);
     } catch (error: unknown) {
+      if (
+        error instanceof HttpErrorResponse &&
+        error.status === 404 &&
+        error.url?.endsWith('/process')
+      ) {
+        console.warn(
+          '[VoiceRecorder] Combined processing endpoint is unavailable; retrying with transcription only.'
+        );
+        await this.transcribeOnly(audioBlob);
+        return;
+      }
       this.reportProcessingError('Audio processing failed', error);
     }
   }
@@ -450,9 +461,10 @@ export class VoiceRecorderComponent implements AfterViewInit {
       const responseMessage = typeof error.error === 'string'
         ? error.error
         : error.error?.error || error.error?.message;
+      const requestUrl = error.url ? ` at ${error.url}` : '';
       const message = error.status === 0
         ? `${context}: Could not reach the backend. Check that the server is running.`
-        : `${context} (HTTP ${error.status})${responseMessage ? `: ${responseMessage}` : ''}`;
+        : `${context} (HTTP ${error.status})${requestUrl}${responseMessage ? `: ${responseMessage}` : ''}`;
       this.voiceService.setError(message);
       return;
     }
