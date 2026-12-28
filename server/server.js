@@ -1,7 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const multer = require('multer');
+// const multer = require('multer');
 const rateLimit = require('express-rate-limit');
 const helmet = require('helmet');
 const morgan = require('morgan');
@@ -41,21 +41,21 @@ const apiLimiter = rateLimit({
 app.use('/api/', apiLimiter);
 
 // Configure multer for audio uploads
-const upload = multer({
-  dest: UPLOAD_DIR,
-  limits: {
-    fileSize: 10 * 1024 * 1024,
-  },
-  fileFilter: (req, file, cb) => {
-    const allowedTypes = ['audio/webm', 'audio/mp4', 'audio/wav', 'audio/mpeg', 'audio/ogg', 'audio/aac'];
-    const mediaType = file.mimetype.split(';', 1)[0].trim().toLowerCase();
-    if (allowedTypes.includes(mediaType)) {
-      cb(null, true);
-    } else {
-      cb(new Error('Invalid file type. Only audio files are allowed.'));
-    }
-  }
-});
+// const upload = multer({
+//   dest: UPLOAD_DIR,
+//   limits: {
+//     fileSize: 10 * 1024 * 1024,
+//   },
+//   fileFilter: (req, file, cb) => {
+//     const allowedTypes = ['audio/webm', 'audio/mp4', 'audio/wav', 'audio/mpeg', 'audio/ogg', 'audio/aac'];
+//     const mediaType = file.mimetype.split(';', 1)[0].trim().toLowerCase();
+//     if (allowedTypes.includes(mediaType)) {
+//       cb(null, true);
+//     } else {
+//       cb(new Error('Invalid file type. Only audio files are allowed.'));
+//     }
+//   }
+// });
 
 // Grok API configuration
 const GROQ_API_KEY = process.env.GROQ_API_KEY || process.env.GROK_API_KEY || '';
@@ -308,16 +308,16 @@ app.get('/api/health', (req, res) => {
 });
 
 // Error handling middleware
-app.use((err, req, res, next) => {
-  console.error('Server error:', err);
-  if (err instanceof multer.MulterError) {
-    if (err.code === 'LIMIT_FILE_SIZE') {
-      return res.status(400).json({ error: 'File too large. Maximum size is 10MB.' });
-    }
-    return res.status(400).json({ error: err.message });
-  }
-  res.status(500).json({ error: 'Internal server error' });
-});
+// app.use((err, req, res, next) => {
+//   console.error('Server error:', err);
+//   if (err instanceof multer.MulterError) {
+//     if (err.code === 'LIMIT_FILE_SIZE') {
+//       return res.status(400).json({ error: 'File too large. Maximum size is 10MB.' });
+//     }
+//     return res.status(400).json({ error: err.message });
+//   }
+//   res.status(500).json({ error: 'Internal server error' });
+// });
 
 app.listen(PORT, () => {
   console.log(`WisperFlowPaper server running on port ${PORT}`);
